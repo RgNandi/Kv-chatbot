@@ -1,0 +1,35 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>KV Chatbot — Student</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>KV Student Chatbot</h1>
+      <div class="header-right">
+        <span id="welcome"></span>
+        <a href="/logout" class="btn small">Logout</a>
+      </div>
+    </header>
+
+    <main>
+      <div id="chat" class="chat-window"></div>
+
+      <div class="controls">
+        <input id="input" type="text" placeholder="Type your question... (eg: timetable 9A or attendance S001)" />
+        <button id="mic" title="Use microphone">🎤</button>
+        <button id="send">Send</button>
+      </div>
+
+      <div class="hint">
+        Try: <code>hello</code> • <code>timetable 9A</code> • <code>attendance S001</code> • <code>online learning</code>
+      </div>
+    </main>
+  </div>
+
+<script src="/static/script.js"></script>
+</body>
+</html>

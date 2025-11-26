@@ -1,0 +1,107 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>KV Chatbot — Login</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div class="auth-box">
+    <h2>KV Chatbot — Login / Signup</h2>
+
+    <div class="tabs">
+      <button id="tab-student" class="active">Student</button>
+      <button id="tab-admin">Admin</button>
+    </div>
+
+    <!-- Student login -->
+    <div id="student-form" class="form">
+      <input id="stu-id" placeholder="Student ID" />
+      <input id="stu-pass" type="password" placeholder="Password" />
+      <button id="stu-login">Login</button>
+      <button id="stu-signup" class="small">Signup</button>
+    </div>
+
+    <!-- Admin login -->
+    <div id="admin-form" class="form hidden">
+      <input id="admin-user" placeholder="Admin username" />
+      <input id="admin-pass" type="password" placeholder="Password" />
+      <button id="admin-login">Login</button>
+      <button id="admin-signup" class="small">Signup</button>
+    </div>
+
+    <div class="note">
+      <small>New users must sign up to create an account before logging in.</small>
+    </div>
+  </div>
+
+<script>
+  // --- Tab Switch ---
+  document.getElementById('tab-student').onclick = () => {
+    document.getElementById('tab-student').classList.add('active');
+    document.getElementById('tab-admin').classList.remove('active');
+    document.getElementById('student-form').classList.remove('hidden');
+    document.getElementById('admin-form').classList.add('hidden');
+  };
+
+  document.getElementById('tab-admin').onclick = () => {
+    document.getElementById('tab-admin').classList.add('active');
+    document.getElementById('tab-student').classList.remove('active');
+    document.getElementById('admin-form').classList.remove('hidden');
+    document.getElementById('student-form').classList.add('hidden');
+  };
+
+  // --- Login Student ---
+  async function loginStudent(){
+    const id = document.getElementById('stu-id').value.trim();
+    const pass = document.getElementById('stu-pass').value.trim();
+
+    const res = await fetch('/api/login', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({username: id, password: pass, role: 'student'})
+    });
+
+    const data = await res.json();
+
+    if(data.ok){
+      window.location = '/chatpage';
+    } else {
+      alert(data.error || 'Login failed');
+    }
+  }
+
+  // --- Login Admin ---
+  async function loginAdmin(){
+    const user = document.getElementById('admin-user').value.trim();
+    const pass = document.getElementById('admin-pass').value.trim();
+
+    const res = await fetch('/api/login', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({username: user, password: pass, role: 'admin'})
+    });
+
+    const data = await res.json();
+
+    if(data.ok){
+      window.location = '/admin';
+    } else {
+      alert(data.error || 'Login failed');
+    }
+  }
+
+  // --- Redirect to Signup pages ---
+  document.getElementById('stu-signup').onclick = () => {
+    window.location = '/signup/student';
+  };
+
+  document.getElementById('admin-signup').onclick = () => {
+    window.location = '/signup/admin';
+  };
+
+  document.getElementById('stu-login').onclick = loginStudent;
+  document.getElementById('admin-login').onclick = loginAdmin;
+</script>
+</body>
+</html>

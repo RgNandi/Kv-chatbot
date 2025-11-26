@@ -1,0 +1,11 @@
+# Ignore database files
+*.db
+
+# Ignore virtual environment
+venv/
+
+# Python cache files
+__pycache__/
+
+# Environment variables
+.env

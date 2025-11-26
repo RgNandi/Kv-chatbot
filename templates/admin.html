@@ -1,0 +1,124 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>KV Chatbot — Admin</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Admin Dashboard</h1>
+      <div class="header-right">
+        <a href="/logout" class="btn small">Logout</a>
+      </div>
+    </header>
+
+    <main class="admin-grid">
+      <section class="card">
+        <h3>Chats (recent)</h3>
+        <div id="chats" class="list"></div>
+      </section>
+
+      <section class="card">
+        <h3>Q&A Manager</h3>
+        <div class="form-row">
+          <input id="q-key" placeholder="Keyword (eg: 'school timing')" />
+          <input id="q-ans" placeholder="Answer text" />
+          <button id="q-add">Add</button>
+        </div>
+        <div id="q-list" class="list"></div>
+      </section>
+
+      <section class="card">
+        <h3>Create Student</h3>
+        <div class="form-row">
+          <input id="stu-id" placeholder="Student ID (S010)" />
+          <input id="stu-name" placeholder="Name" />
+          <input id="stu-class" placeholder="Class (eg: 9A)" />
+          <input id="stu-att" placeholder="Attendance %" />
+          <input id="stu-pass" placeholder="Password (default pass123)" />
+          <button id="stu-add">Create</button>
+        </div>
+        <div id="stu-result"></div>
+      </section>
+    </main>
+  </div>
+
+<script>
+  // Fetch and display admin info
+  async function loadChats(){
+    const res = await fetch('/api/admin/chats');
+    const data = await res.json();
+    const wrap = document.getElementById('chats');
+    wrap.innerHTML = '';
+    data.forEach(r=>{
+      const d = document.createElement('div');
+      d.className='list-row';
+      d.innerHTML = `<div><b>${r[1]}</b> (${r[4]})</div><div><i>User:</i> ${r[2]}</div><div><i>Bot:</i> ${r[3]}</div>`;
+      wrap.appendChild(d);
+    });
+  }
+
+  async function loadQna(){
+    const res = await fetch('/api/admin/qna');
+    const data = await res.json();
+    const wrap = document.getElementById('q-list');
+    wrap.innerHTML = '';
+    data.forEach(r=>{
+      const d = document.createElement('div');
+      d.className='list-row';
+      d.innerHTML = `<div><b>${r[1]}</b></div><div>${r[2]}</div><div><button onclick="deleteQ(${r[0]})">Delete</button></div>`;
+      wrap.appendChild(d);
+    });
+  }
+
+  async function addQ(){
+    const kw = document.getElementById('q-key').value.trim();
+    const ans = document.getElementById('q-ans').value.trim();
+    if(!kw || !ans) { alert('keyword & answer required'); return; }
+    const res = await fetch('/api/admin/qna/add', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({keyword: kw, answer: ans})
+    });
+    const data = await res.json();
+    if(data.ok){
+      document.getElementById('q-key').value=''; document.getElementById('q-ans').value='';
+      loadQna();
+    } else {
+      alert(data.error || 'Could not add');
+    }
+  }
+  async function deleteQ(id){
+    if(!confirm('Delete this Q&A?')) return;
+    const res = await fetch('/api/admin/qna/delete', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({id})
+    });
+    const data = await res.json();
+    if(data.ok) loadQna();
+  }
+  async function addStudent(){
+    const id = document.getElementById('stu-id').value.trim();
+    const name = document.getElementById('stu-name').value.trim();
+    const cls = document.getElementById('stu-class').value.trim();
+    const att = document.getElementById('stu-att').value.trim();
+    const pass = document.getElementById('stu-pass').value.trim();
+    if(!id || !name){ alert('id & name required'); return; }
+    const res = await fetch('/api/admin/student/add', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({id,name,class:cls,attendance:att,password:pass})
+    });
+    const data = await res.json();
+    document.getElementById('stu-result').innerText = data.ok ? 'Student created' : ('Error: '+(data.error||''));
+  }
+
+  document.getElementById('q-add').onclick = addQ;
+  document.getElementById('stu-add').onclick = addStudent;
+
+  loadChats();
+  loadQna();
+  setInterval(loadChats, 10000); // refresh chats every 10s
+</script>
+</body>
+</html>

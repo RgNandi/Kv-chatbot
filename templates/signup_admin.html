@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Signup</title>
+    <style>
+        body { font-family: Arial; padding: 20px; }
+        .box { width: 300px; margin: auto; padding: 20px; border: 1px solid #ccc; }
+        input, button { width: 100%; padding: 10px; margin-top: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="box">
+    <h2>Admin Signup</h2>
+
+    <input id="username" placeholder="Admin Username">
+    <input id="password" type="password" placeholder="Password">
+
+    <button onclick="signup()">Create Account</button>
+    <button onclick="back()">Back</button>
+
+    <p id="msg" style="color:red;"></p>
+</div>
+
+<script>
+function signup() {
+    fetch("/api/signup/admin", {
+        method: "POST",
+        headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({
+            username: document.getElementById("username").value,
+            password: document.getElementById("password").value
+        })
+    })
+    .then(r => r.json())
+    .then(d => {
+        if (d.ok) {
+            document.getElementById("msg").style.color = "green";
+            document.getElementById("msg").innerText = "Admin Created!";
+        } else {
+            document.getElementById("msg").innerText = d.error;
+        }
+    });
+}
+
+function back() {
+    window.location.href = "/login";
+}
+</script>
+
+</body>
+</html>

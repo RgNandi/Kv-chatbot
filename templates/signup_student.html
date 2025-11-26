@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Student Signup</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            background: #f4f4f4; 
+            display:flex; 
+            justify-content:center; 
+            align-items:center; 
+            height:100vh; 
+        }
+        .signup-box { 
+            background: #fff; 
+            padding: 25px 30px; 
+            border-radius: 10px; 
+            box-shadow: 0 0 10px rgba(0,0,0,0.2); 
+            width: 330px; 
+        }
+        h2 { 
+            text-align: center; 
+            margin-bottom: 20px; 
+        }
+        input[type=text], input[type=password] { 
+            width: 100%; 
+            padding: 12px; 
+            margin: 10px 0; 
+            border-radius: 5px; 
+            border: 1px solid #ccc; 
+        }
+        button { 
+            width: 100%; 
+            padding: 12px; 
+            background: #0099ff; 
+            color: #fff; 
+            border: none; 
+            border-radius: 5px; 
+            cursor:pointer; 
+            font-size: 16px;
+        }
+        button:hover { 
+            background: #0077cc; 
+        }
+        .login-link { 
+            margin-top: 15px; 
+            text-align:center; 
+        }
+        .error { color:red; text-align:center; margin-bottom:10px; }
+        .success { color:green; text-align:center; margin-bottom:10px; }
+    </style>
+</head>
+<body>
+
+    <div class="signup-box">
+        <h2>Create Student Account</h2>
+
+        <div id="error" class="error"></div>
+        <div id="success" class="success"></div>
+
+        <input type="text" id="stu-id" placeholder="Student ID (eg: S010)">
+        <input type="password" id="stu-pass" placeholder="Password">
+
+        <button onclick="signupStudent()">Create Account</button>
+
+        <div class="login-link">
+            <p>Already have an account? <a href="/login">Login</a></p>
+        </div>
+    </div>
+
+<script>
+    function signupStudent(){
+        const id = document.getElementById('stu-id').value.trim();
+        const pass = document.getElementById('stu-pass').value.trim();
+
+        if(!id || !pass){
+            document.getElementById('error').innerText = "All fields are required";
+            document.getElementById('success').innerText = "";
+            return;
+        }
+
+        fetch('/api/signup/student', 
+ {
+            method: 'POST',
+            headers: {'Content-Type':'application/json'},
+            body: JSON.stringify({
+                id: id,
+                password: pass
+            })
+        })
+        .then(res => res.json())
+        .then(data => {
+            if(data.ok){
+                document.getElementById('success').innerText = "Account created successfully!";
+                document.getElementById('error').innerText = "";
+            } else {
+                document.getElementById('error').innerText = data.error || "Signup failed";
+                document.getElementById('success').innerText = "";
+            }
+        });
+    }
+</script>
+
+</body>
+</html>
